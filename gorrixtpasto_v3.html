@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gorrixtpasto · Tienda de Gorras Colombia</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0a0a0a; color: #f0f0f0; }
+
+/* HERO */
+.hero { background: #0a0a0a; padding: 2rem 1.5rem 1.5rem; text-align: center; border-bottom: 1px solid #1e1e1e; position: relative; }
+.hero-title { font-size: clamp(32px,7vw,60px); font-weight: 900; color: #fff; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1; }
+.hero-title span { color: #c9a84c; }
+.hero-sub { font-size: 11px; color: #666; margin-top: 8px; letter-spacing: 0.2em; text-transform: uppercase; }
+
+/* CART ICON */
+.cart-btn { position: fixed; top: 16px; right: 16px; background: #c9a84c; color: #000; border: none; border-radius: 50px; padding: 10px 18px; font-size: 13px; font-weight: 800; cursor: pointer; z-index: 1000; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 20px rgba(201,168,76,0.4); transition: transform 0.15s; }
+.cart-btn:hover { transform: scale(1.05); }
+.cart-count { background: #c0392b; color: #fff; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; }
+
+/* NAV TABS */
+.nav { background: #111; border-bottom: 1px solid #1e1e1e; padding: 0 1.5rem; overflow-x: auto; white-space: nowrap; }
+.nav::-webkit-scrollbar { height: 2px; }
+.nav::-webkit-scrollbar-thumb { background: #c9a84c; }
+.nav-inner { display: inline-flex; gap: 0; max-width: 960px; margin: 0 auto; }
+.ntab { padding: 14px 18px; font-size: 11px; font-weight: 700; cursor: pointer; border: none; background: transparent; color: #666; text-transform: uppercase; letter-spacing: 0.1em; border-bottom: 3px solid transparent; transition: all 0.2s; }
+.ntab:hover { color: #c9a84c; }
+.ntab.active { color: #c9a84c; border-bottom-color: #c9a84c; }
+
+/* MAIN */
+.main { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.section-label { font-size: 10px; font-weight: 700; color: #555; text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 1.25rem; padding-bottom: 8px; border-bottom: 1px solid #1e1e1e; }
+
+/* BRAND PILLS */
+.brand-pills { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.brand-pill { padding: 8px 18px; border-radius: 25px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; border: 2px solid; cursor: pointer; transition: all 0.2s; }
+.brand-pill:hover { transform: translateY(-2px); }
+.brand-pill.active { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
+.bp-ne  { border-color: #c9a84c; color: #c9a84c; } .bp-ne.active  { background: #c9a84c; color: #000; }
+.bp-gb  { border-color: #c0392b; color: #c0392b; } .bp-gb.active  { background: #c0392b; color: #fff; }
+.bp-ad  { border-color: #fff;    color: #fff;    } .bp-ad.active  { background: #fff;    color: #000; }
+.bp-nk  { border-color: #f05a28; color: #f05a28; } .bp-nk.active  { background: #f05a28; color: #fff; }
+.bp-mn  { border-color: #4a90e2; color: #4a90e2; } .bp-mn.active  { background: #4a90e2; color: #fff; }
+.bp-ca  { border-color: #8b6914; color: #8b6914; } .bp-ca.active  { background: #8b6914; color: #fff; }
+.bp-47  { border-color: #2ecc71; color: #2ecc71; } .bp-47.active  { background: #2ecc71; color: #000; }
+.bp-art { border-color: #9b59b6; color: #9b59b6; } .bp-art.active { background: #9b59b6; color: #fff; }
+
+/* PRODUCTS GRID */
+.products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.product-card { background: #111; border: 1px solid #1e1e1e; border-radius: 12px; overflow: hidden; transition: transform 0.2s, border-color 0.2s; cursor: pointer; }
+.product-card:hover { transform: translateY(-4px); border-color: #333; }
+.product-img { height: 160px; display: flex; align-items: center; justify-content: center; font-size: 64px; position: relative; overflow: hidden; }
+.product-img img { width: 100%; height: 100%; object-fit: cover; }
+.product-img .fallback { font-size: 64px; }
+.prod-badge-tag { position: absolute; top: 8px; left: 8px; padding: 3px 8px; border-radius: 8px; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
+.tag-hot { background: #c0392b; color: #fff; }
+.tag-new { background: #27ae60; color: #fff; }
+.tag-col { background: #c9a84c; color: #000; }
+.tag-lim { background: #8e44ad; color: #fff; }
+.product-info { padding: 12px; }
+.prod-brand-label { font-size: 10px; color: #666; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 3px; }
+.prod-name { font-size: 13px; font-weight: 700; color: #f0f0f0; margin-bottom: 6px; line-height: 1.3; }
+.prod-price { font-size: 15px; font-weight: 800; color: #c9a84c; margin-bottom: 10px; }
+.add-btn { width: 100%; padding: 8px; background: transparent; border: 1px solid #c9a84c; border-radius: 8px; color: #c9a84c; font-size: 11px; font-weight: 800; cursor: pointer; text-transform: uppercase; letter-spacing: 0.1em; transition: all 0.2s; }
+.add-btn:hover { background: #c9a84c; color: #000; }
+.add-btn:active { transform: scale(0.97); }
+
+/* CART OVERLAY */
+.cart-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 900; display: none; }
+.cart-overlay.open { display: block; }
+.cart-panel { position: fixed; top: 0; right: 0; width: min(380px, 100vw); height: 100vh; background: #111; border-left: 1px solid #1e1e1e; z-index: 950; display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.3s; }
+.cart-panel.open { transform: translateX(0); }
+.cart-header { padding: 20px; border-bottom: 1px solid #1e1e1e; display: flex; justify-content: space-between; align-items: center; }
+.cart-header h2 { font-size: 16px; font-weight: 800; color: #c9a84c; text-transform: uppercase; letter-spacing: 0.1em; }
+.cart-close { background: none; border: none; color: #666; font-size: 24px; cursor: pointer; line-height: 1; }
+.cart-close:hover { color: #fff; }
+.cart-items { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.cart-items::-webkit-scrollbar { width: 4px; }
+.cart-items::-webkit-scrollbar-thumb { background: #333; }
+.cart-empty { text-align: center; padding: 3rem 1rem; color: #444; }
+.cart-empty-icon { font-size: 48px; margin-bottom: 12px; }
+.cart-empty p { font-size: 14px; }
+.cart-item { background: #1a1a1a; border: 1px solid #222; border-radius: 10px; padding: 12px; display: flex; gap: 12px; align-items: center; }
+.cart-item-icon { font-size: 32px; min-width: 40px; text-align: center; }
+.cart-item-info { flex: 1; }
+.ci-brand { font-size: 10px; color: #666; text-transform: uppercase; }
+.ci-name { font-size: 13px; font-weight: 700; color: #f0f0f0; margin: 2px 0; }
+.ci-price { font-size: 13px; font-weight: 800; color: #c9a84c; }
+.cart-item-controls { display: flex; align-items: center; gap: 8px; }
+.qty-btn { background: #222; border: 1px solid #333; color: #f0f0f0; width: 26px; height: 26px; border-radius: 6px; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
+.qty-btn:hover { background: #333; }
+.qty-num { font-size: 13px; font-weight: 700; min-width: 20px; text-align: center; }
+.remove-btn { background: none; border: none; color: #555; font-size: 16px; cursor: pointer; margin-left: 4px; }
+.remove-btn:hover { color: #c0392b; }
+.cart-footer { padding: 16px; border-top: 1px solid #1e1e1e; }
+.cart-subtotal { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; color: #999; }
+.cart-total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; color: #f0f0f0; margin-bottom: 16px; }
+.total-label { color: #c9a84c; }
+.checkout-btn { width: 100%; padding: 14px; background: #c9a84c; color: #000; border: none; border-radius: 10px; font-size: 14px; font-weight: 900; cursor: pointer; text-transform: uppercase; letter-spacing: 0.1em; transition: all 0.2s; }
+.checkout-btn:hover { background: #e8c86a; }
+.checkout-btn:active { transform: scale(0.98); }
+
+/* MODAL PRODUCTO */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 800; display: none; align-items: center; justify-content: center; padding: 1rem; }
+.modal-overlay.open { display: flex; }
+.modal { background: #111; border: 1px solid #222; border-radius: 16px; width: 100%; max-width: 500px; overflow: hidden; }
+.modal-img { height: 200px; display: flex; align-items: center; justify-content: center; font-size: 80px; background: #0d0d0d; }
+.modal-img img { width: 100%; height: 100%; object-fit: cover; }
+.modal-body { padding: 1.5rem; }
+.modal-brand { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 4px; }
+.modal-name { font-size: 22px; font-weight: 900; color: #fff; margin-bottom: 6px; }
+.modal-desc { font-size: 13px; color: #888; line-height: 1.6; margin-bottom: 16px; }
+.modal-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.ms-key { font-size: 10px; color: #555; text-transform: uppercase; }
+.ms-val { font-size: 12px; font-weight: 700; color: #ccc; }
+.modal-price { font-size: 26px; font-weight: 900; color: #c9a84c; margin-bottom: 16px; }
+.modal-actions { display: flex; gap: 10px; }
+.modal-add { flex: 1; padding: 12px; background: #c9a84c; color: #000; border: none; border-radius: 10px; font-size: 13px; font-weight: 900; cursor: pointer; text-transform: uppercase; transition: all 0.2s; }
+.modal-add:hover { background: #e8c86a; }
+.modal-close-btn { padding: 12px 16px; background: transparent; border: 1px solid #333; border-radius: 10px; color: #888; cursor: pointer; font-size: 13px; transition: all 0.2s; }
+.modal-close-btn:hover { border-color: #666; color: #fff; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: #27ae60; color: #fff; padding: 10px 22px; border-radius: 25px; font-size: 13px; font-weight: 700; z-index: 2000; transition: transform 0.3s; white-space: nowrap; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* SEARCH */
+.search-bar { display: flex; gap: 10px; margin-bottom: 1.5rem; }
+.search-input { flex: 1; background: #111; border: 1px solid #1e1e1e; border-radius: 10px; padding: 10px 14px; color: #f0f0f0; font-size: 13px; outline: none; transition: border-color 0.2s; }
+.search-input:focus { border-color: #c9a84c; }
+.search-input::placeholder { color: #444; }
+.filter-select { background: #111; border: 1px solid #1e1e1e; border-radius: 10px; padding: 10px 12px; color: #f0f0f0; font-size: 13px; outline: none; cursor: pointer; }
+.filter-select option { background: #111; }
+
+/* PAGOS TAB */
+.pay-table-wrap { overflow-x: auto; margin-bottom: 1.5rem; }
+.pay-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 560px; }
+.pay-table th { background: #1a1a1a; color: #c9a84c; padding: 10px 12px; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; }
+.pay-table td { padding: 10px 12px; border-bottom: 1px solid #1a1a1a; color: #ccc; }
+.pay-table tr:hover td { background: #141414; }
+.ck { color: #27ae60; font-weight: 800; }
+.cx { color: #c0392b; }
+.rec-lbl { display: inline-block; background: #c9a84c; color: #000; font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 8px; margin-left: 6px; text-transform: uppercase; }
+.log-card { background: #111; border: 1px solid #1e1e1e; border-left: 4px solid; border-radius: 8px; padding: 14px; margin-bottom: 10px; }
+.log-card.green { border-left-color: #27ae60; }
+.log-card.gold  { border-left-color: #c9a84c; }
+.log-card.gray  { border-left-color: #555; }
+.log-card-title { font-size: 13px; font-weight: 700; color: #f0f0f0; margin-bottom: 4px; }
+.log-card-body  { font-size: 12px; color: #888; line-height: 1.6; }
+
+/* SEO */
+.kw-card { display: flex; gap: 14px; background: #111; border: 1px solid #1e1e1e; border-radius: 10px; padding: 14px; margin-bottom: 10px; align-items: flex-start; }
+.kw-n { font-size: 24px; font-weight: 900; color: #1e1e1e; min-width: 34px; }
+.kw-t { font-size: 14px; font-weight: 700; color: #f0f0f0; margin-bottom: 3px; }
+.kw-i { font-size: 12px; color: #666; }
+
+/* PLATAFORMA */
+.plat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 1.5rem; }
+.plat-c { background: #111; border: 1px solid #1e1e1e; border-radius: 10px; padding: 1.25rem; }
+.plat-c.rec { border: 2px solid #c9a84c; }
+.plat-n { font-size: 18px; font-weight: 900; color: #f0f0f0; margin-bottom: 6px; }
+.plat-v { display: inline-block; padding: 3px 10px; border-radius: 10px; font-size: 10px; font-weight: 700; margin-bottom: 12px; }
+.pv-best { background: #c9a84c; color: #000; }
+.pv-mid  { background: #333; color: #ccc; }
+.pv-low  { background: #1a1a1a; color: #555; }
+.pl { list-style: none; }
+.pl li { font-size: 12px; color: #888; padding: 3px 0; }
+.pros li::before { content:"✓ "; color:#27ae60; font-weight:900; }
+.cons li::before { content:"✗ "; color:#c0392b; font-weight:900; }
+.verd { background: #0d0d0d; border: 1px solid #1e1e1e; border-left: 4px solid #c9a84c; border-radius: 10px; padding: 16px; }
+.verd-t { font-size: 11px; font-weight: 900; color: #c9a84c; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+.verd-b { font-size: 13px; color: #888; line-height: 1.7; }
+
+/* SITEMAP */
+.smap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap: 10px; }
+.smap-node { background: #111; border: 1px solid #1e1e1e; border-radius: 8px; padding: 12px; }
+.smap-node.root { background: #c9a84c; border-color: #c9a84c; }
+.smap-node.root .sn-title { color: #000; }
+.smap-node.marca { border-left: 4px solid #c9a84c; }
+.smap-node.tend  { border-left: 4px solid #c0392b; }
+.smap-node.col   { border-left: 4px solid #27ae60; }
+.smap-node.info  { border-left: 4px solid #555; }
+.sn-title { font-size: 12px; font-weight: 700; color: #f0f0f0; margin-bottom: 6px; }
+.sn-items { list-style: none; }
+.sn-items li { font-size: 11px; color: #666; padding: 2px 0; }
+.sn-items li::before { content:"— "; color:#333; }
+
+@media(max-width:600px){
+  .plat-grid { grid-template-columns:1fr; }
+  .products-grid { grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); }
+}
+</style>
+</head>
+<body>
+
+<!-- CART BUTTON -->
+<button class="cart-btn" onclick="toggleCart()">
+  🛒 Carrito <span class="cart-count" id="cartCount">0</span>
+</button>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-title">Gorrix<span>t</span>pasto</div>
+  <div class="hero-sub">Tienda de Gorras · Colombia · Marcas Originales</div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-inner">
+    <button class="ntab active" onclick="showTab('catalogo',this)">Catálogo</button>
+    <button class="ntab" onclick="showTab('sitemap',this)">Sitemap</button>
+    <button class="ntab" onclick="showTab('diseno',this)">Diseño</button>
+    <button class="ntab" onclick="showTab('pagos',this)">Pagos</button>
+    <button class="ntab" onclick="showTab('seo',this)">SEO</button>
+    <button class="ntab" onclick="showTab('plataforma',this)">Plataforma</button>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+  <!-- CATÁLOGO -->
+  <div id="tab-catalogo" class="tab-content active">
+    <div class="section-label">Selecciona una marca para ver su catálogo</div>
+    <div class="brand-pills">
+      <div class="brand-pill bp-ne active"  onclick="filterBrand('all',this)">Todas</div>
+      <div class="brand-pill bp-ne"  onclick="filterBrand('new-era',this)">New Era</div>
+      <div class="brand-pill bp-gb"  onclick="filterBrand('goorin',this)">Goorin Bros</div>
+      <div class="brand-pill bp-ad"  onclick="filterBrand('adidas',this)">Adidas</div>
+      <div class="brand-pill bp-nk"  onclick="filterBrand('nike',this)">Nike</div>
+      <div class="brand-pill bp-mn"  onclick="filterBrand('mitchell',this)">Mitchell &amp; Ness</div>
+      <div class="brand-pill bp-ca"  onclick="filterBrand('carhartt',this)">Carhartt</div>
+      <div class="brand-pill bp-47"  onclick="filterBrand('47brand',this)">47 Brand</div>
+      <div class="brand-pill bp-art" onclick="filterBrand('artesanal',this)">Artesanal</div>
+    </div>
+    <div class="search-bar">
+      <input class="search-input" type="text" placeholder="Buscar gorra..." id="searchInput" oninput="searchProducts()">
+      <select class="filter-select" onchange="sortProducts(this.value)">
+        <option value="">Ordenar por</option>
+        <option value="price-asc">Precio: menor a mayor</option>
+        <option value="price-desc">Precio: mayor a menor</option>
+        <option value="name">Nombre A-Z</option>
+      </select>
+    </div>
+    <div class="products-grid" id="productsGrid"></div>
+  </div>
+
+  <!-- SITEMAP -->
+  <div id="tab-sitemap" class="tab-content">
+    <div class="section-label">1. Arquitectura de información</div>
+    <div class="smap-grid">
+      <div class="smap-node root"><div class="sn-title">🧢 GORRIXTPASTO · Inicio</div></div>
+      <div class="smap-node marca">
+        <div class="sn-title">Marcas Premium</div>
+        <ul class="sn-items"><li>New Era</li><li>Goorin Bros</li><li>Mitchell &amp; Ness</li><li>47 Brand</li></ul>
+      </div>
+      <div class="smap-node tend">
+        <div class="sn-title">Tendencias Urbanas</div>
+        <ul class="sn-items"><li>Snapback</li><li>Bucket hats</li><li>Trucker caps</li><li>Dad hats</li></ul>
+      </div>
+      <div class="smap-node col">
+        <div class="sn-title">Colección Artesanal</div>
+        <ul class="sn-items"><li>Vueltiaos</li><li>Pintaos</li><li>Edición limitada</li><li>Piezas de autor</li></ul>
+      </div>
+      <div class="smap-node tend">
+        <div class="sn-title">Nike / Adidas</div>
+        <ul class="sn-items"><li>Dri-FIT</li><li>Performance</li><li>Heritage</li><li>Collab drops</li></ul>
+      </div>
+      <div class="smap-node marca">
+        <div class="sn-title">Lookbook</div>
+        <ul class="sn-items"><li>Editorial urbana</li><li>Guía de tallas</li><li>Cómo usar</li></ul>
+      </div>
+      <div class="smap-node info">
+        <div class="sn-title">Mi Cuenta</div>
+        <ul class="sn-items"><li>Pedidos</li><li>Wishlist</li><li>Puntos</li></ul>
+      </div>
+      <div class="smap-node info">
+        <div class="sn-title">Soporte</div>
+        <ul class="sn-items"><li>Envíos</li><li>Devoluciones</li><li>WhatsApp</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- DISEÑO -->
+  <div id="tab-diseno" class="tab-content">
+    <div class="section-label">2. Identidad visual — Street Heritage</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-bottom:1.5rem;">
+      <div style="border-radius:10px;overflow:hidden;border:1px solid #1e1e1e;">
+        <div style="height:56px;background:#0a0a0a;"></div>
+        <div style="padding:8px;background:#111;"><div style="font-size:12px;font-weight:700;color:#f0f0f0;">Negro absoluto</div><div style="font-size:10px;color:#555;font-family:monospace;">#0a0a0a</div></div>
+      </div>
+      <div style="border-radius:10px;overflow:hidden;border:1px solid #1e1e1e;">
+        <div style="height:56px;background:#c9a84c;"></div>
+        <div style="padding:8px;background:#111;"><div style="font-size:12px;font-weight:700;color:#f0f0f0;">Oro urbano</div><div style="font-size:10px;color:#555;font-family:monospace;">#c9a84c</div></div>
+      </div>
+      <div style="border-radius:10px;overflow:hidden;border:1px solid #1e1e1e;">
+        <div style="height:56px;background:#c0392b;"></div>
+        <div style="padding:8px;background:#111;"><div style="font-size:12px;font-weight:700;color:#f0f0f0;">Rojo béisbol</div><div style="font-size:10px;color:#555;font-family:monospace;">#c0392b</div></div>
+      </div>
+      <div style="border-radius:10px;overflow:hidden;border:1px solid #1e1e1e;">
+        <div style="height:56px;background:#1a5c3a;"></div>
+        <div style="padding:8px;background:#111;"><div style="font-size:12px;font-weight:700;color:#f0f0f0;">Verde artesanal</div><div style="font-size:10px;color:#555;font-family:monospace;">#1a5c3a</div></div>
+      </div>
+      <div style="border-radius:10px;overflow:hidden;border:1px solid #1e1e1e;">
+        <div style="height:56px;background:#f0f0f0;"></div>
+        <div style="padding:8px;background:#111;"><div style="font-size:12px;font-weight:700;color:#f0f0f0;">Crema off-white</div><div style="font-size:10px;color:#555;font-family:monospace;">#f0f0f0</div></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div style="background:#111;border:1px solid #1e1e1e;border-radius:10px;padding:16px;">
+        <div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:0.12em;margin-bottom:8px;">Display · Títulos</div>
+        <div style="font-size:22px;font-weight:900;color:#f0f0f0;margin-bottom:6px;letter-spacing:-0.01em;">Bebas Neue</div>
+        <div style="font-size:12px;color:#666;line-height:1.6;">Condensada e impactante. Estética streetwear. Ideal para nombres de producto y banners.</div>
+      </div>
+      <div style="background:#111;border:1px solid #1e1e1e;border-radius:10px;padding:16px;">
+        <div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:0.12em;margin-bottom:8px;">Body · UI y descripciones</div>
+        <div style="font-size:18px;font-weight:500;color:#f0f0f0;margin-bottom:6px;">DM Sans / Inter</div>
+        <div style="font-size:12px;color:#666;line-height:1.6;">Moderna y legible. Contrasta con el display. Ideal para fichas de producto y navegación.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGOS -->
+  <div id="tab-pagos" class="tab-content">
+    <div class="section-label">4. Pasarelas de pago · Colombia</div>
+    <div class="pay-table-wrap">
+      <table class="pay-table">
+        <thead>
+          <tr><th>Pasarela</th><th>PSE</th><th>Efectivo</th><th>Tarjetas</th><th>Cuotas</th><th>Comisión</th><th>Plataforma</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Wompi</strong><span class="rec-lbl">★ Top</span></td><td class="ck">✓</td><td class="ck">✓</td><td class="ck">✓</td><td class="ck">✓</td><td>2.9% + $900</td><td>Shopify / Woo</td></tr>
+          <tr><td><strong>PayU Colombia</strong></td><td class="ck">✓</td><td class="ck">✓ Efecty</td><td class="ck">✓</td><td class="ck">✓</td><td>3.49% + IVA</td><td>Todas</td></tr>
+          <tr><td><strong>MercadoPago CO</strong></td><td class="ck">✓</td><td class="ck">✓</td><td class="ck">✓</td><td class="ck">✓</td><td>3.49–4.99%</td><td>Shopify / Woo</td></tr>
+          <tr><td><strong>ePayco</strong></td><td class="ck">✓</td><td class="ck">✓ Baloto</td><td class="ck">✓</td><td class="ck">✓</td><td>3.49% + $900</td><td>WooCommerce</td></tr>
+          <tr><td><strong>Bold</strong></td><td class="cx">✗</td><td class="cx">✗</td><td class="ck">✓</td><td class="cx">✗</td><td>2.9%</td><td>Link / API</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="log-card green"><div class="log-card-title">Caja de horma rígida</div><div class="log-card-body">Cartón corrugado doble pared 1.2× diámetro copa. Espuma EVA interna para mantener la forma. Crítico para gorras fitted New Era 59FIFTY.</div></div>
+    <div class="log-card gold"><div class="log-card-title">Empaque premium artesanal</div><div class="log-card-body">Caja rígida tipo sombrerería + papel de seda + bolsa de algodón con logo + tarjeta del artesano.</div></div>
+    <div class="log-card gray"><div class="log-card-title">Operadores logísticos</div><div class="log-card-body">Servientrega · TCC · Coordinadora para cobertura nacional. Rappi/Picap same-day en Bogotá, Medellín, Cali. 1–3 días ciudades principales.</div></div>
+  </div>
+
+  <!-- SEO -->
+  <div id="tab-seo" class="tab-content">
+    <div class="section-label">5. Keywords de larga cola — Posicionamiento nacional</div>
+    <div class="kw-card"><div class="kw-n">01</div><div><div class="kw-t">comprar gorra New Era original Colombia envío a domicilio</div><div class="kw-i">Intención transaccional · alta conversión · autenticidad</div></div></div>
+    <div class="kw-card"><div class="kw-n">02</div><div><div class="kw-t">gorras béisbol snapback precio tienda online Colombia 2025</div><div class="kw-i">Intención comercial · comparación de precios · tráfico calificado</div></div></div>
+    <div class="kw-card"><div class="kw-n">03</div><div><div class="kw-t">gorra artesanal colombiana personalizada marca local Pasto</div><div class="kw-i">Diferenciador geográfico · turismo y souvenirs · identidad</div></div></div>
+    <div class="kw-card"><div class="kw-n">04</div><div><div class="kw-t">bucket hat trucker cap tendencia urbana hombre mujer Colombia</div><div class="kw-i">Streetwear · audiencia 18–35 · intención mixta</div></div></div>
+    <div class="kw-card"><div class="kw-n">05</div><div><div class="kw-t">dónde comprar gorra Goorin Bros original barata Colombia</div><div class="kw-i">Marca específica · alta intención de compra · búsqueda de precio</div></div></div>
+  </div>
+
+  <!-- PLATAFORMA -->
+  <div id="tab-plataforma" class="tab-content">
+    <div class="section-label">Recomendación de plataforma</div>
+    <div class="plat-grid">
+      <div class="plat-c rec">
+        <div class="plat-n">Shopify</div>
+        <div class="plat-v pv-best">★ Recomendada</div>
+        <ul class="pl pros"><li>Wompi + MercadoPago integrado</li><li>Gestión multimarca</li><li>App móvil vendedor</li><li>Escalabilidad moda</li><li>Soporte 24/7</li></ul>
+        <p style="margin-top:10px;font-size:11px;color:#555;">~USD 39/mes · ROI en 3–6 meses</p>
+      </div>
+      <div class="plat-c">
+        <div class="plat-n">WooCommerce</div>
+        <div class="plat-v pv-mid">Viable</div>
+        <ul class="pl pros"><li>Bajo costo inicial</li><li>Plugin ePayco nativo</li><li>Control del código</li></ul>
+        <ul class="pl cons" style="margin-top:8px;"><li>Gestión técnica manual</li><li>Actualizaciones frecuentes</li></ul>
+      </div>
+      <div class="plat-c">
+        <div class="plat-n">VTEX</div>
+        <div class="plat-v pv-low">No prioritaria</div>
+        <ul class="pl pros"><li>Solución enterprise</li><li>Latam consolidado</li></ul>
+        <ul class="pl cons" style="margin-top:8px;"><li>Costo elevado PYME</li><li>Implementación compleja</li></ul>
+      </div>
+    </div>
+    <div class="verd"><div class="verd-t">Veredicto</div><div class="verd-b">Shopify es la plataforma óptima para Gorrixtpasto. Gestiona el catálogo multimarca con pasarelas colombianas ya integradas, sin equipo técnico propio. La inversión es recuperable en los primeros 3–6 meses con marketing digital orientado a resultados.</div></div>
+  </div>
+</div>
+
+<!-- CART OVERLAY -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-header">
+    <h2>🛒 Tu carrito</h2>
+    <button class="cart-close" onclick="toggleCart()">×</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty"><div class="cart-empty-icon">🧢</div><p>Tu carrito está vacío.<br>¡Agrega algunas gorras!</p></div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none;">
+    <div class="cart-subtotal"><span>Subtotal</span><span id="cartSubtotal">$0</span></div>
+    <div class="cart-subtotal"><span>Envío</span><span style="color:#27ae60;">Gratis +$200k</span></div>
+    <div class="cart-total"><span class="total-label">Total</span><span id="cartTotal">$0</span></div>
+    <button class="checkout-btn" onclick="checkout()">Proceder al pago →</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="productModal">
+    <div class="modal-img" id="modalImg"></div>
+    <div class="modal-body">
+      <div class="modal-brand" id="modalBrand"></div>
+      <div class="modal-name" id="modalName"></div>
+      <div class="modal-desc" id="modalDesc"></div>
+      <div class="modal-specs" id="modalSpecs"></div>
+      <div class="modal-price" id="modalPrice"></div>
+      <div class="modal-actions">
+        <button class="modal-add" id="modalAddBtn">🛒 Agregar al carrito</button>
+        <button class="modal-close-btn" onclick="document.getElementById('modalOverlay').classList.remove('open')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const PRODUCTS = [
+  // NEW ERA
+  { id:1,  brand:"new-era",    brandName:"New Era",         name:"59FIFTY MLB Yankees",         price:280000,  emoji:"🧢", bg:"#0d1a2e", tag:"hot",  color:"Navy/Blanco",  material:"Lana 100%",      tipo:"Fitted",    talla:"7⅛–7¾",  desc:"La gorra más icónica del béisbol. La 59FIFTY de New Era con el logo bordado en 3D de los New York Yankees. La misma que usan los jugadores en el campo." },
+  { id:2,  brand:"new-era",    brandName:"New Era",         name:"9FORTY Snapback Negra",       price:195000,  emoji:"🧢", bg:"#0a0a0a", tag:"new",  color:"Negro total",  material:"Algodón",        tipo:"Snapback",  talla:"Ajustable", desc:"Snapback clásica con visera curva. Cierre de plástico ajustable. El modelo 9FORTY es la gorra casual más popular de New Era para uso diario." },
+  { id:3,  brand:"new-era",    brandName:"New Era",         name:"59FIFTY Chicago Bulls",       price:265000,  emoji:"🧢", bg:"#8b0000", tag:"hot",  color:"Rojo/Negro",   material:"Lana/Poliéster", tipo:"Fitted",    talla:"7⅛–7¾",  desc:"Icónica gorra de los Chicago Bulls era Jordan. Bordado lateral de toro y logo Bulls. Pieza coleccionable para fanáticos del béisbol y el básquet." },
+  { id:4,  brand:"new-era",    brandName:"New Era",         name:"Knit Beanie NY Logo",         price:140000,  emoji:"🎩", bg:"#1a1a1a", tag:"new",  color:"Gris melange",  material:"Acrílico",      tipo:"Beanie",    talla:"Única",   desc:"Gorro tejido de New Era con logo bordado de Nueva York. Perfecto para climas fríos como Pasto. Borde doblable." },
+  // GOORIN BROS
+  { id:5,  brand:"goorin",     brandName:"Goorin Bros",     name:"Trucker El Toro",             price:320000,  emoji:"🐂", bg:"#2c1a0a", tag:"col",  color:"Camel/Natural", material:"Lona algodón",  tipo:"Trucker",   talla:"Ajustable", desc:"La gorra más icónica de Goorin Bros. El parche del toro bordado sobre panel frontal de lona. Artesanía americana desde 1895. Malla trasera transpirable." },
+  { id:6,  brand:"goorin",     brandName:"Goorin Bros",     name:"Animal Farm Wolf",            price:295000,  emoji:"🐺", bg:"#1a1f2e", tag:"lim",  color:"Negro/Gris",   material:"Lana",           tipo:"Fitted",    talla:"S–XL",    desc:"Edición limitada de la colección Animal Farm. Lobo bordado en 3D sobre copa de lana premium. Forro interior de algodón suave." },
+  { id:7,  brand:"goorin",     brandName:"Goorin Bros",     name:"Rooster Snapback",            price:280000,  emoji:"🐓", bg:"#8b0a0a", tag:"hot",  color:"Rojo/Dorado",  material:"Twill algodón",  tipo:"Snapback",  talla:"Ajustable", desc:"El gallo de Goorin Bros en su versión snapback. Parche de plástico inyectado con bordado complementario. Visera plana pre-curved." },
+  // ADIDAS
+  { id:8,  brand:"adidas",     brandName:"Adidas",          name:"Originals Trefoil Cap",       price:145000,  emoji:"🧢", bg:"#0a0a0a", tag:"new",  color:"Negro/Blanco", material:"Algodón",        tipo:"Dad hat",   talla:"Ajustable", desc:"La gorra clásica de Adidas Originals con el trébol bordado. Visera curva pre-curved. Cierre de metal dorado. El modelo heritage más reconocido de la marca." },
+  { id:9,  brand:"adidas",     brandName:"Adidas",          name:"Running 3-Stripes",           price:110000,  emoji:"🧢", bg:"#1a3a5c", tag:"new",  color:"Azul/Blanco",  material:"Reciclado 100%", tipo:"Running",   talla:"S/M · L/XL", desc:"Gorra de running con las tres franjas laterales. Tecnología Climalite para gestión de humedad. Visera rígida con protección UV50+." },
+  { id:10, brand:"adidas",     brandName:"Adidas",          name:"Heritage Corduroy",           price:130000,  emoji:"🧢", bg:"#2c1a0a", tag:"hot",  color:"Marrón pana",  material:"Pana algodón",   tipo:"Dad hat",   talla:"Ajustable", desc:"Gorra en pana marrón de la línea heritage de Adidas. Bordado pequeño del trébol en tono más oscuro. Correa trasera de cuero sintético ajustable." },
+  // NIKE
+  { id:11, brand:"nike",       brandName:"Nike",            name:"Dri-FIT Heritage 86",         price:155000,  emoji:"🧢", bg:"#e85d04", tag:"hot",  color:"Naranja/Negro", material:"Poliéster DFT",  tipo:"Performance", talla:"Ajustable", desc:"La gorra performance más vendida de Nike. Tecnología Dri-FIT que absorbe el sudor. El Swoosh bordado metálico en frente. Cierre de velcro ajustable." },
+  { id:12, brand:"nike",       brandName:"Nike",            name:"NSW Futura Washed",           price:135000,  emoji:"🧢", bg:"#1a1a1a", tag:"new",  color:"Negro washed",  material:"Algodón lavado", tipo:"Strapback", talla:"Ajustable", desc:"Gorra NSW de Nike con acabado lavado envejecido. El Swoosh bordado en tono apagado. Estética vintage-streetwear muy popular en 2025." },
+  { id:13, brand:"nike",       brandName:"Nike",            name:"Jordan Jumpman Snapback",     price:175000,  emoji:"🏀", bg:"#8b0000", tag:"lim",  color:"Rojo/Negro",   material:"Twill",           tipo:"Snapback",  talla:"Ajustable", desc:"Gorra oficial de Jordan Brand con el Jumpman bordado en frente. Colección limitada que combina legado deportivo con estética urbana." },
+  // MITCHELL & NESS
+  { id:14, brand:"mitchell",   brandName:"Mitchell & Ness", name:"Snapback Chicago Bulls 96",   price:350000,  emoji:"🏆", bg:"#8b0000", tag:"col",  color:"Rojo/Negro/Oro", material:"Lana premium",  tipo:"Snapback",  talla:"Ajustable", desc:"Réplica exacta de la gorra usada en la temporada 96-97 de los Bulls. Lana premium con bordado de época. Pieza coleccionable con certificado de autenticidad." },
+  { id:15, brand:"mitchell",   brandName:"Mitchell & Ness", name:"Fitted Lakers 2000",          price:380000,  emoji:"🟡", bg:"#552583", tag:"col",  color:"Oro/Púrpura",  material:"Lana doble",     tipo:"Fitted",    talla:"7⅛–7¾",  desc:"Gorra fitted retro de los Los Angeles Lakers del año 2000, era Kobe-Shaq. Logo vintage del foro en bordado dorado sobre lana morada." },
+  // CARHARTT
+  { id:16, brand:"carhartt",   brandName:"Carhartt",        name:"Odessa Cap Canvas",           price:200000,  emoji:"🧢", bg:"#4a3000", tag:"hot",  color:"Marrón canvas", material:"Canvas algodón",  tipo:"Baseball",  talla:"Ajustable", desc:"La gorra más robusta del mercado. Canvas 100% algodón de Carhartt con el parche de cuero cosido. Construida para durar en condiciones extremas." },
+  { id:17, brand:"carhartt",   brandName:"Carhartt",        name:"Bucket Hat Watch",            price:180000,  emoji:"🪖", bg:"#2a2a2a", tag:"new",  color:"Gris marengo",  material:"Algodón heavy",  tipo:"Bucket",    talla:"S/M · L/XL", desc:"Bucket hat de Carhartt con el logo parche en frente. Algodón pesado resistente al agua ligero. Visera ancha para protección solar. Tendencia streetwear 2025." },
+  // 47 BRAND
+  { id:18, brand:"47brand",    brandName:"47 Brand",        name:"Clean Up Yankees",            price:160000,  emoji:"🧢", bg:"#0d1a2e", tag:"new",  color:"Navy/Blanco",  material:"Algodón",        tipo:"Strapback", talla:"Ajustable", desc:"La 47 Brand Clean Up es la gorra de béisbol más cómoda. Perfil bajo y estructura relajada. Logo bordado en tonos sutiles. Muy popular entre millennials." },
+  { id:19, brand:"47brand",    brandName:"47 Brand",        name:"MVP Boston Red Sox",          price:185000,  emoji:"🔴", bg:"#8b0000", tag:"hot",  color:"Rojo/Navy",    material:"Lana mezcla",    tipo:"Fitted",    talla:"7⅛–7¾",  desc:"La gorra oficial MVP de los Boston Red Sox. Lana texturizada con bordado 3D del logo B. Banda interior antihumedad." },
+  // ARTESANAL
+  { id:20, brand:"artesanal",  brandName:"Artesanal Pasto", name:"Sombrero Pintao Premium",     price:850000,  emoji:"🎩", bg:"#1a3a1a", tag:"col",  color:"Natural/Café",  material:"Palma iraca",    tipo:"Tradicional", talla:"S–XL", desc:"Tejido a mano por maestros artesanos de Nariño. La palma iraca se trabaja húmeda para lograr la finura característica. Cada gorra tarda 2 semanas en elaborarse. Pieza única con certificado." },
+  { id:21, brand:"artesanal",  brandName:"Artesanal Pasto", name:"Gorra Wayuu Streetwear",      price:320000,  emoji:"🌈", bg:"#2a0a3a", tag:"lim",  color:"Multicolor",    material:"Algodón wayuu",  tipo:"Baseball",  talla:"Ajustable", desc:"Fusión única: gorra de béisbol con tejido wayuu artesanal en el panel frontal. Cada pieza es diferente. El wichí tradicional adaptado a la moda urbana contemporánea." },
+  { id:22, brand:"artesanal",  brandName:"Artesanal Pasto", name:"Vueltiada Negra Edición",     price:480000,  emoji:"⚫", bg:"#0a0a0a", tag:"lim",  color:"Negro/Dorado",  material:"Palma caña flecha", tipo:"Vueltiao", talla:"S–XL", desc:"El icónico sombrero vueltiao en versión negra y dorada, exclusiva para Gorrixtpasto. Tejido artesanal con pigmento natural. Edición de solo 50 unidades." },
+];
+
+let cart = {};
+let currentProduct = null;
+let currentBrand = 'all';
+
+function renderProducts(list) {
+  const grid = document.getElementById('productsGrid');
+  if (!list.length) { grid.innerHTML = '<p style="color:#555;grid-column:1/-1;text-align:center;padding:2rem;">No se encontraron gorras.</p>'; return; }
+  grid.innerHTML = list.map(p => `
+    <div class="product-card" onclick="openModal(${p.id})">
+      <div class="product-img" style="background:${p.bg};">
+        <span class="fallback">${p.emoji}</span>
+        <span class="prod-badge-tag tag-${p.tag}">${p.tag==='hot'?'🔥 Top':p.tag==='new'?'✨ Nuevo':p.tag==='col'?'★ Colección':'◆ Limitada'}</span>
+      </div>
+      <div class="product-info">
+        <div class="prod-brand-label">${p.brandName}</div>
+        <div class="prod-name">${p.name}</div>
+        <div class="prod-price">${formatPrice(p.price)}</div>
+        <button class="add-btn" onclick="event.stopPropagation();addToCart(${p.id})">+ Agregar al carrito</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterBrand(brand, el) {
+  currentBrand = brand;
+  document.querySelectorAll('.brand-pill').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  applyFilters();
+}
+
+function searchProducts() { applyFilters(); }
+
+function sortProducts(val) {
+  applyFilters(val);
+}
+
+function applyFilters(sortVal) {
+  let list = currentBrand === 'all' ? [...PRODUCTS] : PRODUCTS.filter(p => p.brand === currentBrand);
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  if (q) list = list.filter(p => p.name.toLowerCase().includes(q) || p.brandName.toLowerCase().includes(q));
+  const sv = sortVal || document.querySelector('.filter-select').value;
+  if (sv === 'price-asc') list.sort((a,b) => a.price - b.price);
+  else if (sv === 'price-desc') list.sort((a,b) => b.price - a.price);
+  else if (sv === 'name') list.sort((a,b) => a.name.localeCompare(b.name));
+  renderProducts(list);
+}
+
+function openModal(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  if (!p) return;
+  currentProduct = p;
+  document.getElementById('modalImg').innerHTML = `<div style="width:100%;height:100%;background:${p.bg};display:flex;align-items:center;justify-content:center;font-size:80px;">${p.emoji}</div>`;
+  document.getElementById('modalBrand').textContent = p.brandName;
+  document.getElementById('modalName').textContent = p.name;
+  document.getElementById('modalDesc').textContent = p.desc;
+  document.getElementById('modalPrice').textContent = formatPrice(p.price);
+  document.getElementById('modalSpecs').innerHTML = `
+    <div><div class="ms-key">Material</div><div class="ms-val">${p.material}</div></div>
+    <div><div class="ms-key">Tipo</div><div class="ms-val">${p.tipo}</div></div>
+    <div><div class="ms-key">Talla</div><div class="ms-val">${p.talla}</div></div>
+    <div><div class="ms-key">Color</div><div class="ms-val">${p.color}</div></div>
+  `;
+  document.getElementById('modalAddBtn').onclick = () => { addToCart(p.id); document.getElementById('modalOverlay').classList.remove('open'); };
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal(e) { if (e.target === document.getElementById('modalOverlay')) document.getElementById('modalOverlay').classList.remove('open'); }
+
+function addToCart(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  if (!p) return;
+  if (cart[id]) cart[id].qty++;
+  else cart[id] = { ...p, qty: 1 };
+  updateCartUI();
+  showToast(`🧢 ${p.name} agregada al carrito`);
+}
+
+function removeFromCart(id) {
+  delete cart[id];
+  updateCartUI();
+}
+
+function changeQty(id, delta) {
+  if (!cart[id]) return;
+  cart[id].qty += delta;
+  if (cart[id].qty <= 0) delete cart[id];
+  updateCartUI();
+}
+
+function updateCartUI() {
+  const items = Object.values(cart);
+  const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+  const count = items.reduce((s, i) => s + i.qty, 0);
+  document.getElementById('cartCount').textContent = count;
+  const container = document.getElementById('cartItems');
+  const footer = document.getElementById('cartFooter');
+  if (!items.length) {
+    container.innerHTML = '<div class="cart-empty"><div class="cart-empty-icon">🧢</div><p>Tu carrito está vacío.<br>¡Agrega algunas gorras!</p></div>';
+    footer.style.display = 'none';
+    return;
+  }
+  footer.style.display = 'block';
+  container.innerHTML = items.map(i => `
+    <div class="cart-item">
+      <div class="cart-item-icon">${i.emoji}</div>
+      <div class="cart-item-info">
+        <div class="ci-brand">${i.brandName}</div>
+        <div class="ci-name">${i.name}</div>
+        <div class="ci-price">${formatPrice(i.price * i.qty)}</div>
+      </div>
+      <div class="cart-item-controls">
+        <button class="qty-btn" onclick="changeQty(${i.id},-1)">−</button>
+        <span class="qty-num">${i.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${i.id},1)">+</button>
+        <button class="remove-btn" onclick="removeFromCart(${i.id})">🗑</button>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('cartSubtotal').textContent = formatPrice(total);
+  document.getElementById('cartTotal').textContent = formatPrice(total);
+}
+
+function toggleCart() {
+  document.getElementById('cartPanel').classList.toggle('open');
+  document.getElementById('cartOverlay').classList.toggle('open');
+}
+
+function checkout() {
+  const items = Object.values(cart);
+  if (!items.length) return;
+  showToast('✅ ¡Pedido enviado! Te contactamos por WhatsApp');
+  cart = {};
+  updateCartUI();
+  toggleCart();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function formatPrice(n) {
+  return '$' + n.toLocaleString('es-CO');
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.ntab').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// Init
+renderProducts(PRODUCTS);
+</script>
+</body>
+</html>
